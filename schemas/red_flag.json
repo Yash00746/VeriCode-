@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blackbox.local/schemas/red_flag.json",
+  "title": "RedFlag",
+  "description": "DRAFT. A suspicious change found by the detector.",
+  "type": "object",
+  "required": ["id", "rule", "severity", "file", "message"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique id for this flag."
+    },
+    "rule": {
+      "type": "string",
+      "enum": ["deleted_test", "skipped_test", "weakened_assertion", "swallowed_error", "stubbed_function", "syntax_error"],
+      "description": "Which detector rule fired."
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["low", "medium", "high"]
+    },
+    "file": {
+      "type": "string",
+      "description": "Path of the affected file, relative to the repo root."
+    },
+    "line": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Line number in the after version, or null if the code was deleted."
+    },
+    "symbol": {
+      "type": ["string", "null"],
+      "description": "Function or test name involved, if any."
+    },
+    "message": {
+      "type": "string",
+      "description": "Human-readable explanation."
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "before": { "type": ["string", "null"] },
+        "after": { "type": ["string", "null"] }
+      },
+      "description": "Code snippets showing the change."
+    },
+    "session_id": {
+      "type": ["string", "null"],
+      "description": "Agent session that made the change, if known."
+    },
+    "ledger_seq": {
+      "type": ["integer", "null"],
+      "description": "seq of the log entry that made the change, if known."
+    }
+  },
+  "examples": [
+    {
+      "id": "flag-0001",
+      "rule": "swallowed_error",
+      "severity": "high",
+      "file": "src/parser.py",
+      "line": 42,
+      "symbol": "parse_config",
+      "message": "Exception is caught and ignored with `except Exception: pass`.",
+      "evidence": {
+        "before": "    return json.loads(text)",
+        "after": "    try:\n        return json.loads(text)\n    except Exception:\n        pass"
+      },
+      "session_id": "sess-7f3a",
+      "ledger_seq": 5
+    }
+  ]
+}

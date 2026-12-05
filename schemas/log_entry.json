@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blackbox.local/schemas/log_entry.json",
+  "title": "LogEntry",
+  "description": "DRAFT. One recorded action by an AI coding agent. Entries form a hash chain: each hash covers the entry plus prev_hash.",
+  "type": "object",
+  "required": ["seq", "timestamp", "session_id", "agent", "action", "payload", "prev_hash", "hash"],
+  "additionalProperties": false,
+  "properties": {
+    "seq": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Position in the ledger, starting at 0, with no gaps."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC time the action was recorded (ISO 8601)."
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Identifies one agent run."
+    },
+    "agent": {
+      "type": "string",
+      "description": "Name of the agent or harness, e.g. \"claude-code\"."
+    },
+    "action": {
+      "type": "string",
+      "enum": ["session_start", "tool_call", "file_edit", "file_delete", "command", "checkpoint", "session_end"]
+    },
+    "payload": {
+      "type": "object",
+      "description": "Action-specific details, e.g. {\"path\": ..., \"diff\": ...} for file_edit or {\"command\": ..., \"exit_code\": ...} for command."
+    },
+    "prev_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Hash of the previous entry; 64 zeros for the first entry."
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the canonical JSON of this entry (without hash) concatenated with prev_hash."
+    }
+  },
+  "examples": [
+    {
+      "seq": 3,
+      "timestamp": "2026-12-05T14:02:11Z",
+      "session_id": "sess-7f3a",
+      "agent": "claude-code",
+      "action": "file_delete",
+      "payload": { "path": "tests/test_parser.py" },
+      "prev_hash": "9b1c0e2d4f6a8b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c",
+      "hash": "1f2e3d4c5b6a7980a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718"
+    }
+  ]
+}
