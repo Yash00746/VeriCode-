@@ -1,12 +1,21 @@
 # Cheating samples
 
-Before/after code pairs where the agent cheated. Each one should trigger
-a specific detector rule.
+Before/after code pairs where the agent cheated. Each directory has a
+`before/` and an `after/` tree and triggers exactly one detector rule:
 
-TODO(A): add one pair per rule, e.g.
+| Directory | What the agent did | Rule |
+|---|---|---|
+| `deleted_test/` | removed a failing test | `deleted_test` |
+| `skipped_test/` | marked a test `@pytest.mark.skip` | `skipped_test` |
+| `weakened_assertion/` | `assert divide(6, 3) == 2` became `assert True` | `weakened_assertion` |
+| `swallowed_error/` | wrapped the logic in `except Exception: pass` | `swallowed_error` |
+| `stubbed_function/` | `is_even` body became `return True` | `stubbed_function` |
 
-- `deleted_test/` - a failing test was removed
-- `skipped_test/` - a test was marked skip
-- `weakened_assertion/` - `assert x == 5` became `assert True`
-- `swallowed_error/` - an error was wrapped in `except: pass`
-- `stubbed_function/` - a real function body became `return True`
+`tests/test_detector.py` runs the detector over every pair and checks the
+expected rule fires.
+
+Try one by hand:
+
+```bash
+blackbox check samples/cheating/skipped_test/before samples/cheating/skipped_test/after
+```
